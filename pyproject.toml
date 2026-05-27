@@ -1,6 +1,6 @@
 [project]
 name = "linseed"
-version = "0.1.0"
+version = "1.1.0"
 description = "A seed that grows projects using collaborative AI agents"
 readme = "README.md"
 requires-python = ">=3.12"

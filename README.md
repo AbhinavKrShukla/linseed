@@ -8,7 +8,7 @@
 
 Linseed is a terminal-based AI project builder. You describe what you want to build, drop it in an empty folder, and it figures out the rest -- assembling its own team of agents, planning the work, writing code, and iterating in a spiral until the project is done.
 
-Currently powered by Groq for fast LLM inference. Ollama (local) support is planned - the two will be unified into a single switchable provider config.
+Supports multiple LLM providers: Anthropic, OpenAI, Gemini, Groq, and Ollama (local) - configurable via `linseed config`.
 
 ---
 
@@ -60,7 +60,7 @@ The `.linseed/` folder is the root system. Everything else is the tree.
 
 - Python 3.11+
 - [uv](https://github.com/astral-sh/uv)
-- A Groq API key (set as GROQ_API_KEY in your environment)
+- An API key for your chosen provider (Anthropic, OpenAI, Gemini, or Groq), or Ollama running locally
 <!-- - [Ollama](https://ollama.com) running locally with a capable model -->
 
 Tested with `llama-3.3-70b-versatile` and `llama-3.1-8b-instant`. Works better with larger models like `qwen2.5-coder:14b` or `deepseek-coder`.
@@ -73,8 +73,12 @@ Tested with `llama-3.3-70b-versatile` and `llama-3.1-8b-instant`. Works better w
 # install globally
 uv tool install git+https://github.com/AbhinavKrShukla/linseed
 
+# configure your LLM provider
+# this is one time, when linseed is first installed
+linseed config
+
 # start a new project
-mkdir my-app && cd my-app   # Go to an empty folder
+mkdir my-app && cd my-app   # or go to an empty folder
 linseed init
 linseed grow
 
@@ -84,6 +88,12 @@ linseed status
 # guide the next iteration
 linseed feedback "add user authentication"  # or whatever you like to update
 linseed grow
+
+# interrupt or pause in between execution
+# click `Ctrl+C` anytime, and use `linseed feedback "<ask for any update>"`
+# it resumes from where it stopped
+
+# You may pause the execution and come back after a year, it will resume from where it stopped! Isn't that fantastic! It maps everything it is doing and its upcoming plans.
 ```
 
 ---
@@ -92,10 +102,25 @@ linseed grow
 
 | Command | Description |
 |---|---|
+| `linseed config` | Configure LLM provider, model, and API key |
 | `linseed init` | Initialize a new project in the current folder |
 | `linseed grow` | Start or resume growing the project |
 | `linseed status` | Show current iteration, agent roster, tasks, and artifacts |
 | `linseed feedback "..."` | Inject human feedback to guide the next iteration |
+
+---
+
+## Supported providers
+
+| Provider | Models | Requires |
+|---|---|---|
+| Anthropic | Claude models | `ANTHROPIC_API_KEY` |
+| OpenAI | GPT models | `OPENAI_API_KEY` |
+| Gemini | Gemini models | `GEMINI_API_KEY` |
+| Groq | Llama, Mixtral, etc. | `GROQ_API_KEY` |
+| Ollama | Any local model | Ollama running locally |
+
+Run `linseed config` to select your provider and model interactively. You can enter a custom model name if yours isn't listed.
 
 ---
 
@@ -114,7 +139,7 @@ src/linseed/
 └── tools/
     ├── file_writer.py  ← writes artifacts to disk in real time
     ├── map_updater.py  ← incremental project map updates
-    └── patcher.py (planned)      ← applies targeted patches to existing files
+    └── patcher.py (upcoming)      ← applies targeted patches to existing files
 ```
 
 The graph flow per iteration:
@@ -141,8 +166,6 @@ Early development. Expect rough edges, looping agents, and the occasional JSON p
 ---
 
 ## Upcoming
-
-**Provider support** — Groq is hardcoded right now as a temporary default. The plan is a `settings.py` that lets you configure your provider and model in one place, with support for Anthropic (Claude), OpenAI (ChatGPT), Google (Gemini), Ollama (local), and Groq out of the box. Switch providers by changing two lines, no code touching required.
 
 **Unified patcher** — The current patch system works but is model-dependent, smaller models produce inconsistent patch JSON. The upcoming patcher will be provider-agnostic, more robust in applying partial patches, and will include a fallback chain: try patch → if it fails, fall back to targeted rewrite of only the affected function or class block, not the whole file.
 
