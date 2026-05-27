@@ -13,8 +13,7 @@ from linseed.state import (
     LINSEED_DIR,
 )
 
-from linseed.graph import build_graph
-from linseed.orchestrator import orchestrator_node
+from linseed.config import ensure_api_key
 
 app = typer.Typer(help="Linseed — grow projects from a seed.")
 console = Console()
@@ -25,6 +24,10 @@ def init(
     description: str = typer.Option(None, "--description", "-d", help="Project description"),
 ):
     """Initialize a new linseed project in the current directory."""
+
+    # Check API key first
+    ensure_api_key("groq")
+
     project_root = Path.cwd()
 
     if state_exists(project_root):
@@ -74,6 +77,9 @@ def init(
 
 @app.command()
 def grow():
+    from linseed.graph import build_graph
+    from linseed.orchestrator import orchestrator_node
+
     """Start or resume growing the project."""
     project_root = Path.cwd()
 
@@ -204,5 +210,85 @@ def feedback(
     console.print("Run [bold]linseed grow[/bold] to resume.")
 
 
+@app.command()
+def config():
+    """Configure your LLM provider, model, and API key."""
+    from linseed.config import (
+        get_providers, get_llm_config, save_llm_config,
+        get_api_key, LLM_CONFIG_FILE
+    )
+
+    providers = get_providers()
+    cfg = get_llm_config()
+
+    # -- Step 1: Select provider --
+    console.print("\n[bold]Select a provider:[/bold]")
+    provider_keys = list(providers.keys())
+    for i, key in enumerate(provider_keys, 1):
+        current = " [green](current)[/green]" if cfg.get("provider") == key else ""
+        console.print(f"  {i}. {providers[key]['name']}{current}")
+
+    choice = typer.prompt("\nEnter number").strip()
+    try:
+        provider = provider_keys[int(choice) - 1]
+    except (ValueError, IndexError):
+        console.print("[red]Invalid choice.[/red]")
+        raise typer.Exit()
+
+    # -- Step 2: Select model --
+    models = providers[provider]["models"]
+    current_model = cfg.get("model", "")
+
+    console.print(f"\n[bold]Select a model:[/bold]")
+    for i, m in enumerate(models, 1):
+        current = " [green](current)[/green]" if current_model == m else ""
+        console.print(f"  {i}. {m}{current}")
+    console.print(f"  {len(models) + 1}. Enter custom model name")
+
+    choice = typer.prompt("\nEnter number").strip()
+    try:
+        idx = int(choice) - 1
+        if idx == len(models):
+            model = typer.prompt("Model name").strip()
+        else:
+            model = models[idx]
+    except (ValueError, IndexError):
+        console.print("[red]Invalid choice.[/red]")
+        raise typer.Exit()
+
+    # -- Step 3: API key --
+    existing_key = get_api_key(provider)
+    url = providers[provider].get("api_key_url", "")
+    name = providers[provider]["name"]
+
+    provider_info = providers[provider]
+    if not provider_info.get("env_var", "").strip():
+        console.print(f"\n[dim]Ollama runs locally — no API key needed.[/dim]")
+    else:
+        if existing_key:
+            masked = existing_key[:6] + "..." + existing_key[-4:]
+            console.print(f"\n[dim]Current {name} API key: {masked}[/dim]")
+            if typer.confirm("Update API key?", default=False):
+                console.print(f"[dim]Get one at: {url}[/dim]")
+                new_key = typer.prompt("New API key", hide_input=True).strip()
+                if new_key:
+                    cfg.setdefault("api_keys", {})[provider] = new_key
+        else:
+            console.print(f"\n[yellow]No {name} API key found.[/yellow]")
+            console.print(f"[dim]Get one at: {url}[/dim]")
+            new_key = typer.prompt("API key", hide_input=True).strip()
+            if not new_key:
+                console.print("[red]No key entered, nothing saved.[/red]")
+                raise typer.Exit()
+            cfg.setdefault("api_keys", {})[provider] = new_key
+    
+        cfg["provider"] = provider
+        cfg["model"] = model
+        save_llm_config(cfg)
+
+    console.print(f"\n[green]✓ Configured:[/green] {name} / {model}")
+    console.print(f"[dim]Saved to {LLM_CONFIG_FILE}[/dim]")
+
+    
 if __name__ == "__main__":
     app()

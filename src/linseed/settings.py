@@ -1,12 +1,38 @@
-from langchain_groq import ChatGroq
-from dotenv import load_dotenv
-import os
+from linseed.config import get_llm_config, get_providers, ensure_api_key
 
-# Load variables from .env file
-load_dotenv()
 
-DEFAULT_LLM_MODEL = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"]
+def get_llm(temperature: float = 0.3):
+    config = get_llm_config()
+    provider = config.get("provider", "groq")
+    model = config.get("model", "llama-3.1-8b-instant")
+    api_key = ensure_api_key(provider)
 
-GROQ_API_KEY = os.getenv('GORQ_API_KEY')
+    if provider == "groq":
+        from langchain_groq import ChatGroq
+        return ChatGroq(model=model, api_key=api_key, temperature=temperature)
 
-llm = ChatGroq(model=DEFAULT_LLM_MODEL[1], api_key=GROQ_API_KEY, temperature=0.3)
+    elif provider == "anthropic":
+        from langchain_anthropic import ChatAnthropic
+        return ChatAnthropic(model=model, api_key=api_key, temperature=temperature)
+
+    elif provider == "openai":
+        from langchain_openai import ChatOpenAI
+        return ChatOpenAI(model=model, api_key=api_key, temperature=temperature)
+
+    elif provider == "gemini":
+        from langchain_google_genai import ChatGoogleGenerativeAI
+        return ChatGoogleGenerativeAI(
+            model=model, google_api_key=api_key, temperature=temperature
+        )
+    elif provider == "ollama":
+        from langchain_ollama import ChatOllama
+        return ChatOllama(
+            model=model, temperature=temperature
+        )
+
+    else:
+        raise ValueError(
+            f"Unknown provider: '{provider}'. "
+            f"Add it to {get_providers()} or install the required langchain package."
+        )
+    

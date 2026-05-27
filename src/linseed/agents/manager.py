@@ -1,7 +1,7 @@
 from langchain_core.messages import SystemMessage, HumanMessage
 from linseed.agents.base import BaseAgent
 from linseed.state import ProjectState, DEFAULT_MODEL
-from linseed.settings import llm
+from linseed.settings import get_llm
 from rich.console import Console
 import json
 
@@ -57,7 +57,7 @@ class ManagerAgent(BaseAgent):
             name="manager",
             role="Project Manager",
             focus="coordinates the team, plans tasks, reviews progress, drives the spiral",
-            llm=llm,
+            llm=get_llm(),
         )
 
     def run(self, state: ProjectState) -> dict:

@@ -1,11 +1,12 @@
 from langchain_ollama import ChatOllama
 from langchain_core.messages import SystemMessage, HumanMessage
 from linseed.state import ProjectState, DEFAULT_MODEL
-from linseed.settings import llm
+from linseed.settings import get_llm
 from rich.console import Console
 import json
 
 console = Console()
+
 
 MAP_UPDATER_SYSTEM = """
 You are a project map updater. You receive the current project map and the latest agent messages.
@@ -45,6 +46,7 @@ def map_updater_node(state: ProjectState) -> dict:
         )),
     ]
 
+    llm = get_llm()
     response = llm.invoke(messages)
     raw = response.content.strip()
 

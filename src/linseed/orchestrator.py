@@ -1,7 +1,7 @@
 from langchain_ollama import ChatOllama
 from langchain_core.messages import SystemMessage, HumanMessage
 from linseed.state import DEFAULT_MODEL, ProjectState, AgentDefinition
-from linseed.settings import llm
+from linseed.settings import get_llm
 from rich.console import Console
 import json
 
@@ -49,6 +49,7 @@ def orchestrator_node(state: ProjectState) -> dict:
         HumanMessage(content=f"Project description: {state['project_description']}"),
     ]
 
+    llm = get_llm()
     response = llm.invoke(messages)
     raw = response.content.strip()
 

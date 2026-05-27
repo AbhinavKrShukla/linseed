@@ -1,6 +1,6 @@
 # from langchain_ollama import ChatOllama
 from linseed.state import DEFAULT_MODEL, ProjectState
-from linseed.settings import llm
+from linseed.settings import get_llm
 from pathlib import Path
 import json
 from rich.console import Console
@@ -12,11 +12,11 @@ console = Console()
 class BaseAgent:
     """All linseed agents inherit from this."""
 
-    def __init__(self, name: str, role: str, focus: str, llm=llm):
+    def __init__(self, name: str, role: str, focus: str, llm=None):
         self.name = name
         self.role = role
         self.focus = focus
-        self.llm = llm
+        self.llm = get_llm()
 
     def _build_system_prompt(self) -> str:
         return (
