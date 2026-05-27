@@ -56,6 +56,17 @@ The `.linseed/` folder is the root system. Everything else is the tree.
 
 ---
 
+## Requirements
+
+- Python 3.11+
+- [uv](https://github.com/astral-sh/uv)
+- A Groq API key (set as GROQ_API_KEY in your environment)
+<!-- - [Ollama](https://ollama.com) running locally with a capable model -->
+
+Tested with `llama-3.3-70b-versatile` and `llama-3.1-8b-instant`. Works better with larger models like `qwen2.5-coder:14b` or `deepseek-coder`.
+
+---
+
 ## Quick start
 
 ```bash
@@ -63,7 +74,7 @@ The `.linseed/` folder is the root system. Everything else is the tree.
 uv tool install git+https://github.com/AbhinavKrShukla/linseed
 
 # start a new project
-mkdir my-app && cd my-app
+mkdir my-app && cd my-app   # Go to an empty folder
 linseed init
 linseed grow
 
@@ -71,7 +82,7 @@ linseed grow
 linseed status
 
 # guide the next iteration
-linseed feedback "add user authentication"
+linseed feedback "add user authentication"  # or whatever you like to update
 linseed grow
 ```
 
@@ -113,17 +124,6 @@ orchestrator → manager (plan) → agent → file_writer → map_updater → ma
 ```
 
 The manager uses conditional edges to route back to any agent -- that's the spiral.
-
----
-
-## Requirements
-
-- Python 3.11+
-- [uv](https://github.com/astral-sh/uv)
-- A Groq API key (set as GROQ_API_KEY in your environment)
-<!-- - [Ollama](https://ollama.com) running locally with a capable model -->
-
-Tested with `llama-3.3-70b-versatile` and `llama-3.1-8b-instant`. Works better with larger models like `qwen2.5-coder:14b` or `deepseek-coder`.
 
 ---
 
